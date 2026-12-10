@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For any $p\\in\\mathbb Z[q]$, its ordered nonzero coefficient list is obtained by reading its coefficients in increasing degree and omitting the zeros. The zero polynomial gives the empty list. A polynomial is almost palindromic if it is nonzero and this list is a palindrome.\n\nFor every $p\\in\\mathbb Z[q]$ and every integer $s\\ge0$, the list for $q^s p(q)$ equals the list for $p(q)$, and $q^s p(q)$ is almost palindromic if and only if $p(q)$ is. For every $p\\in\\mathbb Z[q]$ and every integer $k\\ge1$, the list for $p(q^k)$ equals the list for $p(q)$, and $p(q^k)$ is almost palindromic if and only if $p(q)$ is.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- note.tex, after (products), orders the nonzero coefficients by increasing degree.\nnoncomputable def nonzeroCoeffs (p : Polynomial ℤ) : List ℤ :=\n  (p.support.sort (· ≤ ·)).map p.coeff\n\n-- note.tex, after (products), defines almost palindromicity for nonzero polynomials.\ndef almostPalindromic (p : Polynomial ℤ) : Prop :=\n  p ≠ 0 ∧ (nonzeroCoeffs p).Palindrome\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : Polynomial ℤ,\n    (∀ s : ℕ,\n      let shifted := Polynomial.X ^ s * p\n      nonzeroCoeffs shifted = nonzeroCoeffs p ∧\n        (almostPalindromic shifted ↔ almostPalindromic p)) ∧\n    (∀ k : ℕ, 1 ≤ k →\n      let substituted := p.comp (Polynomial.X ^ k)\n      nonzeroCoeffs substituted = nonzeroCoeffs p ∧\n        (almostPalindromic substituted ↔ almostPalindromic p))\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-477abc5297b96e51e213ffea2f1b2bb9063dc88d",
+  "reading": {
+    "en": {
+      "contribution": "Multiplication by $q^s$ sends a term at exponent $j$ to exponent $j+s$, and substituting $q^k$ for $q$ sends it to exponent $kj$. Each map is strictly increasing under its stated bound, so coefficients are preserved and stay in the same order. The empty list is preserved as well, giving the equivalences under the nonzero convention.",
+      "credit": "Haobo Ma and Wenlin Zhang give the invariance observation using So Okada's definition of almost palindromicity.",
+      "motivation": "The symmetry in the paper is defined after zeros are discarded, so moving the terms of a whole polynomial in a way that preserves their order leaves the test unchanged. This explains the effect of an overall monomial shift or a power substitution on the coefficient list.",
+      "statement": "For any $p\\in\\mathbb Z[q]$, its ordered nonzero coefficient list is obtained by reading its coefficients in increasing degree and omitting the zeros. The zero polynomial gives the empty list. A polynomial is almost palindromic if it is nonzero and this list is a palindrome.\n\nFor every $p\\in\\mathbb Z[q]$ and every integer $s\\ge0$, the list for $q^s p(q)$ equals the list for $p(q)$, and $q^s p(q)$ is almost palindromic if and only if $p(q)$ is. For every $p\\in\\mathbb Z[q]$ and every integer $k\\ge1$, the list for $p(q^k)$ equals the list for $p(q)$, and $p(q^k)$ is almost palindromic if and only if $p(q)$ is.",
+      "title": "Shifting or scaling exponents preserves nonzero coefficient lists"
+    },
+    "zh": {
+      "contribution": "乘以 $q^s$ 将指数为 $j$ 的项送到指数 $j+s$，而用 $q^k$ 代换 $q$ 则将其送到指数 $kj$。在给定的取值范围内，两个映射都严格递增，因此系数及其排列次序保持不变。空序列也保持不变，结合近回文性要求多项式非零的约定，即得所述等价关系。",
+      "credit": "Haobo Ma 和 Wenlin Zhang 使用 So Okada 对近回文性的定义，给出了这一不变性结论。",
+      "motivation": "论文考察的是删去零系数后的对称性，因此，只要保持各项的次序，移动整个多项式的各项就不会改变判定结果。这说明了整体乘以单项式或进行幂代换对系数序列的影响。",
+      "statement": "对任意 $p\\in\\mathbb Z[q]$，按次数递增读取其系数并略去零，即得到有序的非零系数序列。零多项式对应空序列。若多项式非零且该序列为回文序列，则称其具有近回文性。\n\n对每个 $p\\in\\mathbb Z[q]$ 和每个整数 $s\\ge0$，$q^s p(q)$ 的非零系数序列与 $p(q)$ 的相同，且 $q^s p(q)$ 具有近回文性当且仅当 $p(q)$ 具有近回文性。对每个 $p\\in\\mathbb Z[q]$ 和每个整数 $k\\ge1$，$p(q^k)$ 的非零系数序列与 $p(q)$ 的相同，且 $p(q^k)$ 具有近回文性当且仅当 $p(q)$ 具有近回文性。",
+      "title": "指数平移或缩放保持非零系数序列"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-180338-F080-Shifting-or-scaling-exponents-preserves-nonzero-coefficient-lis",
+  "review_scope": {
+    "boundary_cases": "$s=0$ and $k=1$ give the identity. The list of the zero polynomial is empty and the source's almost-palindromicity predicate requires a nonzero polynomial. The substitution parameter $k=0$ is outside the range.",
+    "correspondence": {
+      "conclusion": "The ordered nonzero coefficient lists of $q^s p(q)$ and of $p(q^k)$ each equal that of $p(q)$. In each case the transformed polynomial is almost palindromic exactly when $p$ is.",
+      "correspondence": "Multiplication by `Polynomial.X ^ s` and composition at `Polynomial.X ^ k` carry each supported exponent j to j+s and kj in strictly increasing order under the respective bounds. The resulting exact list equalities match note.tex 487–491 and imply the two equivalences including zero, since an empty support characterizes zero. The identity cases s=0 and k=1 are included. The repaired `existing` entry identifies the semiring-level coefficient-list invariance result in trureturing and explains its specialization and the manuscript's nonzero convention.",
+      "definitions": "The ordered nonzero coefficient list consists of all nonzero coefficients read in increasing degree. A nonzero polynomial is almost palindromic when that list is a palindrome. The two operations are multiplication by $q^s$ and substitution $q\\mapsto q^k$.",
+      "hypotheses": "$s\\ge0$ for the multiplication statement and $k\\ge1$ for the substitution statement. The transformations act on the whole polynomial.",
+      "reviewer": "site-review-6GOHieorKgl4r80KkoZSMT356BG0N0e7Vhl1ToNN-T4",
+      "scope": "Original curated target direct-c7ea59027b70fcbb1050cdcd / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "For any $p\\in\\mathbb Z[q]$, its ordered nonzero coefficient list is obtained by reading its coefficients in increasing degree and omitting the zeros. The zero polynomial gives the empty list. A polynomial is almost palindromic if it is nonzero and this list is a palindrome.\n\nFor every $p\\in\\mathbb Z[q]$ and every integer $s\\ge0$, the list for $q^s p(q)$ equals the list for $p(q)$, and $q^s p(q)$ is almost palindromic if and only if $p(q)$ is. For every $p\\in\\mathbb Z[q]$ and every integer $k\\ge1$, the list for $p(q^k)$ equals the list for $p(q)$, and $p(q^k)$ is almost palindromic if and only if $p(q)$ is."
+    },
+    "dependencies": "The transformations send an exponent $j$ to $s+j$ or $kj$, respectively. Each exponent map is strictly increasing under the stated bounds, so no nonzero terms collide and their order is preserved.",
+    "domains": "$p$ is an integer polynomial in $q$. $s$ and $k$ are integers subject to the stated bounds.",
+    "nonvacuity": "The nonzero polynomial $P=q+3q^2+4q^3+4q^4+2q^5+q^6$ displayed after Theorem 1 is an instance, for example at $s=1$ and $k=2$.",
+    "preparer": "site-publication-477abc5297b96e51e213ffea2f1b2bb9063dc88d",
+    "reviewer": "site-review-6GOHieorKgl4r80KkoZSMT356BG0N0e7Vhl1ToNN-T4",
+    "source_sha256": "99ddb606e1968da84c36a78114122a88d9334b315520b03a0d612aae63549ab1",
+    "target_digest": "69e5701fd704d771ed3be836cdefae9eecc152175e19e9f7ee3311d84a9f90c4"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 20819..21127 sha256 d1b7e27d8d963c8732fa0f41559b129c5376ec16b6b1efc56b6e0b31648eee4f",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23927423\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24389041\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 19398, \"sha256\": \"78046353a775cefaa61c30a3e572675941570324e9cb3cacc5db4d45427e9c96\", \"url\": \"/api/v1/collected-papers/okada-2020-premerged-determinant-nonpalindromic/files/source?version=3\"}, \"work\": \"okada-2020-premerged-determinant-nonpalindromic\"}",
+    "revision": "477abc5297b96e51e213ffea2f1b2bb9063dc88d",
+    "sha256": "99ddb606e1968da84c36a78114122a88d9334b315520b03a0d612aae63549ab1"
+  },
+  "source_digest": "99ddb606e1968da84c36a78114122a88d9334b315520b03a0d612aae63549ab1",
+  "sources": {
+    "README.md": {
+      "sha256": "99ddb606e1968da84c36a78114122a88d9334b315520b03a0d612aae63549ab1"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- note.tex, after (products), orders the nonzero coefficients by increasing degree.\nnoncomputable def nonzeroCoeffs (p : Polynomial ℤ) : List ℤ :=\n  (p.support.sort (· ≤ ·)).map p.coeff\n\n-- note.tex, after (products), defines almost palindromicity for nonzero polynomials.\ndef almostPalindromic (p : Polynomial ℤ) : Prop :=\n  p ≠ 0 ∧ (nonzeroCoeffs p).Palindrome\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : Polynomial ℤ,\n    (∀ s : ℕ,\n      let shifted := Polynomial.X ^ s * p\n      nonzeroCoeffs shifted = nonzeroCoeffs p ∧\n        (almostPalindromic shifted ↔ almostPalindromic p)) ∧\n    (∀ k : ℕ, 1 ≤ k →\n      let substituted := p.comp (Polynomial.X ^ k)\n      nonzeroCoeffs substituted = nonzeroCoeffs p ∧\n        (almostPalindromic substituted ↔ almostPalindromic p))\n",
+    "state": "preparing",
+    "target_digest": "69e5701fd704d771ed3be836cdefae9eecc152175e19e9f7ee3311d84a9f90c4"
+  },
+  "target_id": "proposition"
+}
